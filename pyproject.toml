@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nemesiis"
+version = "1.1"
+description = "Exploit and checker for CVE-2026-142748 (NemesIIS): pre-auth RCE in IIS + ASP.NET Framework"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+keywords = ["cve-2026-142748", "nemesiis", "iis", "aspnet", "rce", "pentest", "exploit"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.scripts]
+nemesiis = "exploit:main"
+
+[project.urls]
+Homepage = "https://github.com/4B3R4M4-607D/NameIIS"
+Documentation = "https://github.com/4B3R4M4-607D/NameIIS#readme"
+
+[tool.setuptools]
+py-modules = ["exploit"]

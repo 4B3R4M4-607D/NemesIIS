@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.log
+*.pcap
+requests/
+out/
+build/
+dist/
+*.egg-info/
+Windows.txt
+*.pw
+_ops/
+creds/

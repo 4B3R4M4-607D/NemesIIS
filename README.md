@@ -38,7 +38,7 @@ SeImpersonatePrivilege        Impersonate a client after authentication Enabled
 - **Raw HTTP, deliberately.** `requests`/`urllib3` normalise `/..` and turn `\` into `%5C`; both kill the exploit chain. This writes the request straight to a socket.
 - **Safe first mode.** `--check` proves exploitability with a random nonce header and never executes anything.
 - **Chain-aware.** Enforces the 255-byte segment budget, emits the `#If P=0` /`#Const P=1` compile guard, works around the `.cctor` compile cache with unique padding, and reads `400` / `404` / `500` for what they actually mean.
-- **Repeatable by hand.** `--dry-run` prints the exact bytes, `--print-curl` prints a paste-ready `curl` (with `--path-as-is`), and `tests/test_chain.py` re-derives the path maths without needing Windows.
+- **Repeatable by hand.** `--dry-run` prints the exact bytes and `--print-curl` prints a paste-ready `curl` (with `--path-as-is`), so the request can be replayed without the tool.
 
 ## The vulnerability
 

@@ -5,6 +5,7 @@
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![cve](https://img.shields.io/badge/CVE-2026--142748-NemesIIS-critical?style=flat-square)
 ![cvss](https://img.shields.io/badge/CVSS%203.1-9.8-red?style=flat-square)
+[![ci](https://github.com/4B3R4M4-607D/NameIIS/actions/workflows/ci.yml/badge.svg)](https://github.com/4B3R4M4-607D/NameIIS/actions/workflows/ci.yml)
 
 Pre-auth remote code execution in **IIS + ASP.NET Framework** (CVE-2026-142748): one GET request, no credentials. The command runs inside `w3wp.exe` as the app pool identity and its output comes back in the response body.
 
@@ -37,7 +38,7 @@ SeImpersonatePrivilege        Impersonate a client after authentication Enabled
 - **Raw HTTP, deliberately.** `requests`/`urllib3` normalise `/..` and turn `\` into `%5C`; both kill the exploit chain. This writes the request straight to a socket.
 - **Safe first mode.** `--check` proves exploitability with a random nonce header and never executes anything.
 - **Chain-aware.** Enforces the 255-byte segment budget, emits the `#If P=0` /`#Const P=1` compile guard, works around the `.cctor` compile cache with unique padding, and reads `400` / `404` / `500` for what they actually mean.
-- **Repeatable by hand.** `--dry-run` prints the exact bytes and `--print-curl` prints a paste-ready `curl` (with `--path-as-is`), so the request can be replayed without the tool.
+- **Repeatable by hand.** `--dry-run` prints the exact bytes, `--print-curl` prints a paste-ready `curl` (with `--path-as-is`), and `tests/test_chain.py` re-derives the path maths without needing Windows.
 
 ## The vulnerability
 
@@ -134,14 +135,11 @@ Exit codes: `0` confirmed, `1` not confirmed (network errors included), `2` usag
 | `404` on every carrier | legacy path handling off (`targetFramework` ≥ 4.6.2), or unknown carrier |
 | `500` after a delay | page compiled but the payload did not run (`defaultLanguage="c#"`, `debug="true"`) |
 
-If nothing confirms, the tool fingerprints the build from the detailed error page and
-tells you whether it sits before or after the 2026-12-08 update.
+If nothing confirms, the tool fingerprints the build from the detailed error page and tells you whether it sits before or after the 2026-12-08 update.
 
 ## Verified
 
-Executed end to end against a live host — Windows Server 2022 eval, `10.0.20348.587`,
-.NET Framework `4.8.04161`, IIS 10.0, `DefaultAppPool` (64-bit), stock site, no
-application changes.
+Executed end to end against a live host — Windows Server 2022 eval, `10.0.20348.587`, .NET Framework `4.8.04161`, IIS 10.0, `DefaultAppPool` (64-bit), stock site, no application changes.
 
 | Step | Result |
 |---|---|
@@ -151,9 +149,7 @@ application changes.
 | plain `curl` from `--print-curl` | `200` + `X-NemesIIS: 65a6cad3`; `curl` exec returns `iis apppool\defaultapppool` |
 | **negative control**: `<httpRuntime targetFramework="4.8" />` in the site root | `404` — and back to `200` after removing it |
 
-What is **not** verified: behaviour on a patched build (expect a bare `400`), and the
-WSUS / RDWeb / Exchange / SharePoint carriers from the vendor research. Those rest on
-published work and are labelled as such.
+What is **not** verified: behaviour on a patched build (expect a bare `400`), and the WSUS / RDWeb / Exchange / SharePoint carriers from the vendor research. Those rest on published work and are labelled as such.
 
 ## Detection
 
@@ -163,9 +159,7 @@ Request side — the URL is the giveaway:
 - `..%20/`, `.../.../.../`, `?\\..` inside the path info
 - `200` with `Content-Length: 0` from an unknown `.aspx` page
 
-Host side — child processes of `w3wp.exe` running `cmd.exe`, `whoami`,
-`findstr machineKey`, `reg query …AutoGenKeys`, `powershell -enc`; temp files named
-`C:\Windows\Temp\o_??????.txt`.
+Host side — child processes of `w3wp.exe` running `cmd.exe`, `whoami`, `findstr machineKey`, `reg query …AutoGenKeys`, `powershell -enc`; temp files named `C:\Windows\Temp\o_??????.txt`.
 
 One-line exposure check (elevated PowerShell, Windows Server):
 
@@ -177,18 +171,14 @@ $v=[version](gp 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full').Vers
 LIKELY VULNERABLE - NET 4.8.4161 < fix 4.8.4813.0 | ASP.NET Installed | carrier 2
 ```
 
-"LIKELY" is deliberate: the per-site `httpRuntime targetFramework` can still disable
-legacy path handling, so the decisive test is the nonce request.
+"LIKELY" is deliberate: the per-site `httpRuntime targetFramework` can still disable legacy path handling, so the decisive test is the nonce request.
 
 ## Mitigation
 
-1. Install the 2026-12-08 .NET Framework update and restart. Fixed builds: 4.8.4813.0,
-   4.8.1 → 4.8.9366.0, 4.7.x → 4.7.4152.0, 3.5 → 2.0.50727.8990/9077/9192.
+1. Install the 2026-12-08 .NET Framework update and restart. Fixed builds: 4.8.4813.0, 4.8.1 → 4.8.9366.0, 4.7.x → 4.7.4152.0, 3.5 → 2.0.50727.8990/9077/9192.
 2. Raise `httpRuntime targetFramework` to **≥ 4.6.2** (turns legacy path handling off).
-3. Interim: `Switch.System.IO.UseLegacyPathHandling=false` via `Aspnet.config`. It does
-   not always take effect on sites that never declared a `targetFramework` — test it.
-4. **Rotate `machineKey` after patching.** The update does not invalidate existing keys;
-   stolen keys are a way back in (forged ViewState).
+3. Interim: `Switch.System.IO.UseLegacyPathHandling=false` via `Aspnet.config`. It does not always take effect on sites that never declared a `targetFramework` — test it.
+4. **Rotate `machineKey` after patching.** The update does not invalidate existing keys; stolen keys are a way back in (forged ViewState).
 5. Do not raise `UrlSegmentMaxLength` — larger values only widen the blast radius.
 
 ## Lab
@@ -233,12 +223,10 @@ and attempted ransomware (Mallox) seen in the wild.
 
 - Adam Kues / [Searchlight Cyber](https://www.slcyber.io/research/nemesiis-writeup) — the research
 - [VulnCheck](https://www.vulncheck.com/blog/cve-2026-142748-nemesiis) — root cause analysis and PoC
-- `dinosn/CVE-2026-142748`, `stevenyu113228/nemesiis-cve-2026-142748` — independent PoCs that
-  validated the carrier list and the `WScript.Shell` output capture
+- `dinosn/CVE-2026-142748`, `stevenyu113228/nemesiis-cve-2026-142748` — independent PoCs that validated the carrier list and the `WScript.Shell` output capture
 - Microsoft MSRC — advisory and fixes
 
-Re-implementation rather than a fork: no-execution `--check`, `--webroot-page` mode,
-shell-safe `--print-curl`, `.cctor`-aware carrier sweep.
+Re-implementation rather than a fork: no-execution `--check`, `--webroot-page` mode, shell-safe `--print-curl`, `.cctor`-aware carrier sweep.
 
 ## License
 

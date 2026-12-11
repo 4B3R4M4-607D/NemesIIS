@@ -25,6 +25,10 @@ PRIVILEGES INFORMATION
 SeImpersonatePrivilege        Impersonate a client after authentication Enabled
 ```
 
+![Windows Target](assets/windows.png)
+
+![Linux Attacker](assets/linux.png)
+
 *Real capture: Windows Server 2022 eval, build 10.0.20348.587, .NET 4.8.04161, stock IIS site, no application changes — details under [Verified](#verified).*
 
 > **Authorized testing only.** This executes commands as `iis apppool\defaultapppool` on

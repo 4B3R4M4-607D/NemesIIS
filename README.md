@@ -5,7 +5,7 @@
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 ![cve](https://img.shields.io/badge/CVE-2026--142748-NemesIIS-critical?style=flat-square)
 ![cvss](https://img.shields.io/badge/CVSS%203.1-9.8-red?style=flat-square)
-[![ci](https://github.com/4B3R4M4-607D/NameIIS/actions/workflows/ci.yml/badge.svg)](https://github.com/4B3R4M4-607D/NameIIS/actions/workflows/ci.yml)
+[![ci](https://github.com/4B3R4M4-607D/NemesIIS/actions/workflows/ci.yml/badge.svg)](https://github.com/4B3R4M4-607D/NemesIIS/actions/workflows/ci.yml)
 
 Pre-auth remote code execution in **IIS + ASP.NET Framework** (CVE-2026-142748): one GET request, no credentials. The command runs inside `w3wp.exe` as the app pool identity and its output comes back in the response body.
 
@@ -74,8 +74,8 @@ The tool ships 49 carrier names (x86/amd64/arm64, in-box and installer builds, p
 ## Install
 
 ```bash
-git clone https://github.com/4B3R4M4-607D/NameIIS.git
-cd NameIIS
+git clone https://github.com/4B3R4M4-607D/NemesIIS.git
+cd NemesIIS
 python3 exploit.py --help
 ```
 

@@ -24,8 +24,8 @@ dependencies = []
 nemesiis = "exploit:main"
 
 [project.urls]
-Homepage = "https://github.com/4B3R4M4-607D/NameIIS"
-Documentation = "https://github.com/4B3R4M4-607D/NameIIS#readme"
+Homepage = "https://github.com/4B3R4M4-607D/NemesIIS"
+Documentation = "https://github.com/4B3R4M4-607D/NemesIIS#readme"
 
 [tool.setuptools]
 py-modules = ["exploit"]

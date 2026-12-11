@@ -1,4 +1,4 @@
-# NemesIIS
+# NemesIIS CVE-2026-142748
 
 ![python](https://img.shields.io/badge/python-3.8%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![deps](https://img.shields.io/badge/dependencies-none-success?style=flat-square)
